@@ -1,0 +1,546 @@
+/* =========================================================
+   扑克战绩本 · 样式表
+   ---------------------------------------------------------
+   目录：
+     1. 颜色变量（浅色 / 深色两套）
+     2. 全局基础设置
+     3. 顶部绿色区域（标题、筛选栏、统计卡、曲线图）
+     4. 现金局 / 锦标赛 分开统计
+     5. 表单（添加 / 编辑一场）
+     6. 表格（月度统计、所有记录）
+     7. 手机和窄屏适配
+   ========================================================= */
+
+
+/* ---------- 1. 颜色变量 ----------
+   light-dark(浅色时的颜色, 深色时的颜色)
+   想换颜色，只改这里就行 */
+:root {
+  color-scheme: light dark;
+  --felt:  light-dark(#0f5a3c, #0a3424);   /* 台呢绿，顶部背景 */
+  --bg:    light-dark(#f6f7f4, #101512);   /* 页面背景 */
+  --card:  light-dark(#ffffff, #18201b);   /* 白色卡片背景 */
+  --ink:   light-dark(#14201a, #e8efe9);   /* 正文文字 */
+  --muted: light-dark(#5b6b62, #9aaba1);   /* 灰色说明文字 */
+  --line:  light-dark(#dde3de, #2a352e);   /* 边框、分隔线 */
+  --win:   light-dark(#0e8a4f, #4fd18b);   /* 赢钱：绿色 */
+  --lose:  light-dark(#c8202f, #ff6b72);   /* 输钱：红色 */
+  --gold:  #f2c14e;                         /* 金色：重点数字和曲线 */
+}
+
+/* 用户手动选了浅色 / 深色主题时 */
+:root[data-theme=light] {
+  color-scheme: light;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+}
+
+
+/* ---------- 2. 全局基础设置 ---------- */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* 带 hidden 属性的元素一定隐藏。
+   不加这条的话，CSS 里写了 display: flex / grid 的元素，hidden 会失效 */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 "Noto Sans SC", system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+/* 数字专用：等宽、不换行，对齐更整齐 */
+.num {
+  font-family: Archivo, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 每一大块区域的上下左右留白 */
+.band {
+  padding: clamp(20px, 4vw, 48px) max(5vw, 16px);
+}
+
+/* 内容最宽 1180px，居中 */
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* 白色卡片 */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+h2 {
+  font: 700 20px/1.2 "Noto Sans SC", sans-serif;
+  margin: 0 0 12px;
+}
+
+.small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* 赢 / 输 的文字颜色 */
+.win {
+  color: var(--win);
+  font-weight: 700;
+}
+.lose {
+  color: var(--lose);
+  font-weight: 700;
+}
+
+/* 小圆角标签，比如 "现金局" */
+.tag {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--felt) 15%, transparent);
+  white-space: nowrap;
+}
+
+
+/* ---------- 3. 顶部绿色区域 ---------- */
+.top {
+  background: var(--felt);
+  color: #fff;
+}
+
+h1 {
+  font: 800 clamp(30px, 5vw, 44px)/1.05 Archivo, "Noto Sans SC", sans-serif;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+}
+
+.sub {
+  color: #cfe3d7;
+  margin: 0 0 20px;
+  font-size: 15px;
+}
+
+/* 标题栏：标题在左，邮箱和退出按钮在右 */
+.titlebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.userbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #cfe3d7;
+}
+
+/* 绿色背景上的描边按钮：退出、注册新账号 */
+.felt-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* 登录框 */
+.auth {
+  max-width: 420px;
+  padding-bottom: 8px;
+}
+
+.auth label {
+  color: #cfe3d7;
+}
+
+.auth input {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.22);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.auth .row {
+  margin-top: 16px;
+  align-items: center;
+}
+
+/* 登录按钮在绿色背景上用金色，不然和背景同色看不见 */
+.auth .primary {
+  margin-top: 0;
+  background: var(--gold);
+  color: #14201a;
+}
+
+.auth .felt-btn {
+  min-height: 44px;
+}
+
+.auth-msg {
+  min-height: 1.4em;
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #fff;
+}
+
+/* 筛选栏：几个下拉框排成一行，放不下自动换行 */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+  margin-bottom: 18px;
+}
+
+.filters > div {
+  flex: 1 1 140px;
+}
+
+/* 绿色背景上的文字用浅色 */
+.filters label {
+  color: #cfe3d7;
+  margin-top: 0;
+}
+
+.filters select {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.22);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* 下拉展开后的选项用正常颜色，不然在某些系统上看不清 */
+.filters option {
+  color: #14201a;
+  background: #fff;
+}
+
+/* "正在看：现金局，共 5 场" + 清除按钮 */
+.filter-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  color: #cfe3d7;
+}
+
+#clearFilter {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* 统计卡片排成一行，放不下自动换行 */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9em, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.stat b {
+  display: block;
+  font: 800 clamp(22px, 3vw, 30px)/1.1 Archivo, sans-serif;
+}
+
+.stat span {
+  font-size: 13px;
+  color: #cfe3d7;
+}
+
+/* "总盈利" 那张卡更大、金色 */
+.stat.big b {
+  color: var(--gold);
+  font-size: clamp(28px, 4vw, 40px);
+}
+
+/* 亏钱时数字变成浅红色 */
+.stat .neg {
+  color: #ffb3b8;
+}
+
+/* 曲线图的框 */
+.fig {
+  position: relative;
+  height: 260px;
+  margin-top: 18px;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 12px;
+}
+
+.fig svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ---------- 4. 现金局 / 锦标赛 分开统计 ---------- */
+/* 两张卡片左右并排 */
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kind h2 .tag {
+  font-size: 13px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.kind .figs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr));
+  gap: 10px 16px;
+}
+
+.kind .figs b {
+  display: block;
+  font: 800 22px/1.15 Archivo, sans-serif;
+}
+
+.kind .figs span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* 总盈利、时薪 这两个数字更大 */
+.kind .figs .main b {
+  font-size: 30px;
+}
+
+/* 月度统计区域和上面靠近一点 */
+.month-band {
+  padding-top: 0;
+}
+
+
+/* ---------- 5. 表单 ---------- */
+/* 左边表单 340px，右边记录表格占剩下的 */
+.grid2 {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 10px 0 4px;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font: 16px "Noto Sans SC", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+/* 用键盘选中时显示金色边框 */
+input:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* 两个输入框并排 */
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* "这一场：+$140" 预览 */
+.preview {
+  margin: 12px 0 0;
+  font-size: 15px;
+}
+
+button {
+  min-height: 44px;
+  padding: 0 18px;
+  font: 700 16px "Noto Sans SC", sans-serif;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* 绿色主按钮："保存这一场" */
+.primary {
+  width: 100%;
+  margin-top: 14px;
+  background: var(--felt);
+  color: #fff;
+}
+.primary:hover {
+  filter: brightness(1.15);
+}
+
+/* 描边次要按钮："取消编辑"、"导出备份" */
+.ghost {
+  width: 100%;
+  margin-top: 8px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+/* "导入备份" 是 label 做的按钮，要让它看起来和按钮一样 */
+.importLbl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* "已保存 ✓" 提示 */
+.save {
+  min-height: 1.4em;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+
+/* ---------- 6. 表格 ---------- */
+/* 表格太宽时可以左右滑动 */
+.scroll {
+  overflow-x: auto;
+}
+
+/* 不换行的格子，比如级别 "1/2 NL" */
+.nowrap {
+  white-space: nowrap;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+th {
+  padding: 8px 6px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+td {
+  padding: 10px 6px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+/* 数字列靠右对齐 */
+th.r,
+td.r {
+  text-align: right;
+}
+
+/* 记录下面的备注 */
+.note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* "编辑" "删除" 小按钮 */
+.act button {
+  min-height: 36px;
+  padding: 0 10px;
+  margin: 2px;
+  font-size: 13px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+/* 没有记录时的提示 */
+.empty {
+  padding: 30px;
+  text-align: center;
+  color: var(--muted);
+}
+
+
+/* ---------- 7. 手机和窄屏适配 ---------- */
+/* 宽度小于 760px：左右并排的改成上下排 */
+@media (max-width: 760px) {
+  .grid2,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 宽度小于 600px（手机）：表格每一行变成一张小卡片 */
+@media (max-width: 600px) {
+  table {
+    font-size: 14px;
+  }
+  thead {
+    display: none;            /* 隐藏表头 */
+  }
+  tr {
+    display: grid;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 0;
+    text-align: right;
+    border: 0;
+  }
+  td::before {
+    content: attr(data-l);    /* 在每格左边显示列名，比如 "买入" */
+    color: var(--muted);
+    font-size: 13px;
+    text-align: left;
+  }
+}
